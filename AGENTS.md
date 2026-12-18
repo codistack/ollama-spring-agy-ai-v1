@@ -14,11 +14,13 @@ Guía de referencia y contexto operativo para agentes de codificación y colabor
 
 ### Estado funcional actual (Fase 1 completada)
 - **Identidad Maven**: `com.codistack.ollama.sb:ollama-web-v1:0.0.1-SNAPSHOT` (empaquetado `jar`).
+- **Repositorio GitHub**: `https://github.com/codistack/ollama-spring-agy-ai-v1` (rama principal: `main`).
 - **Paquete base**: `com.codistack.ollama.sb`.
 - **Punto de entrada**: `com.codistack.ollama.sb.OllamaWebV1Application`.
-- **Capa web REST (`AiController`)**: expone el prefijo `/api/ai` con dos endpoints `GET` que devuelven texto plano (`String`):
+- **Capa web REST (`AiController`)**: expone el prefijo `/api/ai` con tres endpoints que devuelven texto plano (`String`):
   - `GET /api/ai/generate?prompt=...` (por defecto: `¿Qué es Spring AI?`) — responde como asistente experto en programación en español, claro, preciso y didáctico.
   - `GET /api/ai/greeting?name=...` (por defecto: `Mesías`) — genera un saludo de cinco líneas en mandarín seguido de su traducción al español.
+  - `POST /api/ai/expert` (`Content-Type: text/plain`, `@RequestBody String userPrompt`) — responde consultas de Java y Spring Boot de forma clara y simple.
 - **Capa de servicio (`AiService` / `AiServiceImpl`)**: encapsula las llamadas al LLM a través de `ChatClient` (construido a partir de `ChatClient.Builder` inyectado por constructor) y define los prompts de sistema con Java text blocks.
 - **Integración con Ollama**: configurada en `src/main/resources/application.properties` apuntando a `http://localhost:11434` con el modelo `qwen3.5:9b`, razonamiento desactivado (`think=false`), retención en memoria `30m`, ventana de contexto `4096`, máximo de `256` tokens por respuesta y temperatura `0.3`.
 - **Alcance actual**: todavía **no** incluye persistencia (JPA/H2), validación declarativa, DTOs tipados, manejo global de excepciones, streaming ni vistas Thymeleaf (pendientes para fases futuras según `PLAN.md`).
@@ -61,7 +63,7 @@ ollama-web-v1/
 │   │   ├── java/com/codistack/ollama/sb/
 │   │   │   ├── OllamaWebV1Application.java # Clase principal @SpringBootApplication
 │   │   │   ├── controller/
-│   │   │   │   └── AiController.java       # @RestController /api/ai (/generate, /greeting)
+│   │   │   │   └── AiController.java       # @RestController /api/ai (/generate, /greeting, /expert)
 │   │   │   └── service/
 │   │   │       ├── AiService.java          # Contrato del servicio de generación IA
 │   │   │       └── AiServiceImpl.java      # Implementación con ChatClient.Builder
@@ -73,9 +75,9 @@ ollama-web-v1/
 │       └── java/com/codistack/ollama/sb/
 │           ├── OllamaWebV1ApplicationTests.java # Carga de contexto @SpringBootTest (1 test)
 │           ├── controller/
-│           │   └── AiControllerTest.java        # Slice @WebMvcTest + MockMvc (4 tests)
+│           │   └── AiControllerTest.java        # Slice @WebMvcTest + MockMvc (5 tests)
 │           └── service/
-│               └── AiServiceImplTest.java       # Unit tests con Mockito sobre ChatClient (2 tests)
+│               └── AiServiceImplTest.java       # Unit tests con Mockito sobre ChatClient (3 tests)
 ├── AGENTS.md                               # Este archivo (contexto y reglas para agentes)
 ├── README.md                               # Documentación de uso, configuración y API
 ├── PLAN.md                                 # Plan de implementación vigente en la raíz del repo
@@ -124,10 +126,10 @@ Usa **siempre** el Maven Wrapper del repositorio (no asumas `mvn` instalado glob
 ./mvnw package -DskipTests
 ```
 
-### Suite de pruebas actual (7 tests, ejecución offline)
+### Suite de pruebas actual (9 tests, ejecución offline)
 Todas las pruebas corren sin necesidad de tener Ollama encendido:
-- `AiControllerTest` (`@WebMvcTest(AiController.class)`): verifica `/api/ai/generate` y `/api/ai/greeting` tanto con parámetros personalizados como con valores por defecto usando `MockMvc` y `@MockitoBean`.
-- `AiServiceImplTest` (`@ExtendWith(MockitoExtension.class)`): verifica los prompts de sistema y de usuario enviados al `ChatClient` en `generate` y `greeting`.
+- `AiControllerTest` (`@WebMvcTest(AiController.class)`): verifica `GET /api/ai/generate`, `GET /api/ai/greeting` (con parámetros personalizados y por defecto) y `POST /api/ai/expert` (`text/plain`) usando `MockMvc` y `@MockitoBean`.
+- `AiServiceImplTest` (`@ExtendWith(MockitoExtension.class)`): verifica los prompts de sistema y de usuario enviados al `ChatClient` en `generate`, `greeting` y `askJavaSpringExpert`.
 - `OllamaWebV1ApplicationTests` (`@SpringBootTest`): valida la carga del contexto Spring y el enlace de propiedades de Spring AI.
 
 ---

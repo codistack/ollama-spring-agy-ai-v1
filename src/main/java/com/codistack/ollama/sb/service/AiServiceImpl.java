@@ -41,4 +41,16 @@ public class AiServiceImpl implements AiService {
                 .call()
                 .content();
     }
+
+    @Override
+    public String askJavaSpringExpert(String userPrompt) {
+        return chatClient.prompt()
+                .system("""
+                        /no_think
+                        Eres un experto en Java y Spring Boot. Responde de forma clara y simple.
+                        """)
+                .user(userPrompt)
+                .call()
+                .content();
+    }
 }

@@ -83,4 +83,24 @@ class AiServiceImplTest {
         verify(requestSpec).call();
         verify(callResponseSpec).content();
     }
+
+    @Test
+    void askJavaSpringExpertShouldCallChatClientWithJavaSpringExpertSystemPrompt() {
+        String userPrompt = "¿Cuál es la diferencia entre @Component y @Service?";
+        String expectedResponse = "@Service es una especialización semántica de @Component para la capa de negocio.";
+        when(callResponseSpec.content()).thenReturn(expectedResponse);
+
+        String result = aiService.askJavaSpringExpert(userPrompt);
+
+        assertThat(result).isEqualTo(expectedResponse);
+
+        ArgumentCaptor<String> systemCaptor = ArgumentCaptor.forClass(String.class);
+        verify(requestSpec).system(systemCaptor.capture());
+        assertThat(systemCaptor.getValue())
+                .contains("/no_think")
+                .contains("Eres un experto en Java y Spring Boot. Responde de forma clara y simple.");
+        verify(requestSpec).user(userPrompt);
+        verify(requestSpec).call();
+        verify(callResponseSpec).content();
+    }
 }

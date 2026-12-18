@@ -9,6 +9,7 @@ Aplicación web REST construida con **Spring Boot 4.0.6**, **Java 25** y **Sprin
 - API REST bajo `/api/ai` respaldada por Spring AI `ChatClient` y Ollama.
 - Endpoint de generación técnica en español (`GET /api/ai/generate`) con rol de asistente experto en programación.
 - Endpoint de saludo personalizado (`GET /api/ai/greeting`) que responde en cinco líneas en mandarín seguidas de su traducción al español.
+- Endpoint de consultas Java y Spring Boot (`POST /api/ai/expert`) que recibe un `userPrompt` en texto plano (`text/plain`) y responde de forma clara y simple.
 - Arquitectura limpia por capas (`controller` -> `service`) con inyección por constructor.
 - Suite de pruebas automatizadas (unitarias, slice `@WebMvcTest` y carga de contexto) ejecutable sin necesidad de tener Ollama encendido.
 
@@ -182,6 +183,26 @@ curl --get --data-urlencode "name=Ana" "http://localhost:8080/api/ai/greeting"
 Invoke-RestMethod "http://localhost:8080/api/ai/greeting?name=Ana"
 ```
 
+### `POST /api/ai/expert`
+Responde consultas sobre Java y Spring Boot de forma clara y simple actuando como un experto en Java y Spring Boot.
+
+- **Request body**: `text/plain` con el `userPrompt` del usuario.
+- **Respuesta**: `200 OK` (`text/plain;charset=UTF-8`) con el texto generado por Ollama.
+
+**Ejemplos:**
+```bash
+curl -X POST "http://localhost:8080/api/ai/expert" \
+  -H "Content-Type: text/plain" \
+  -d "¿Cuál es la diferencia entre @Component y @Service en Spring Boot?"
+```
+
+```powershell
+# PowerShell
+Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/ai/expert" `
+  -ContentType "text/plain; charset=utf-8" `
+  -Body "¿Qué es un record en Java 25?"
+```
+
 ---
 
 ## Pruebas automatizadas
@@ -198,9 +219,9 @@ Las pruebas **no requieren** que Ollama esté en ejecución (las llamadas a `Cha
 ./mvnw test
 ```
 
-### Cobertura actual (7 tests)
-- `AiControllerTest` (4 tests): valida `GET /api/ai/generate` y `GET /api/ai/greeting` con parámetros personalizados y por defecto usando `@WebMvcTest` y `MockMvc`.
-- `AiServiceImplTest` (2 tests): valida los prompts de sistema/usuario y la invocación a `ChatClient` con Mockito.
+### Cobertura actual (9 tests)
+- `AiControllerTest` (5 tests): valida `GET /api/ai/generate`, `GET /api/ai/greeting` (con parámetros personalizados y por defecto) y `POST /api/ai/expert` (`text/plain`) usando `@WebMvcTest` y `MockMvc`.
+- `AiServiceImplTest` (3 tests): valida los prompts de sistema/usuario y la invocación a `ChatClient` en `generate`, `greeting` y `askJavaSpringExpert` con Mockito.
 - `OllamaWebV1ApplicationTests` (1 test): verifica que el contexto completo de Spring Boot cargue correctamente.
 
 ---

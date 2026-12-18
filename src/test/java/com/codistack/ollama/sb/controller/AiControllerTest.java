@@ -3,6 +3,7 @@ package com.codistack.ollama.sb.controller;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -10,6 +11,7 @@ import com.codistack.ollama.sb.service.AiService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -72,5 +74,21 @@ class AiControllerTest {
                 .andExpect(content().string(expected));
 
         verify(aiService).greeting(defaultName);
+    }
+
+    @Test
+    void askJavaSpringExpertShouldReturnServiceResponseForPlainTextPost() throws Exception {
+        String userPrompt = "¿Qué es un record en Java 25?";
+        String expected = "Un record es una clase inmutable concisa para transportar datos.";
+        when(aiService.askJavaSpringExpert(userPrompt)).thenReturn(expected);
+
+        mockMvc.perform(post("/api/ai/expert")
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content(userPrompt))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_PLAIN))
+                .andExpect(content().string(expected));
+
+        verify(aiService).askJavaSpringExpert(userPrompt);
     }
 }

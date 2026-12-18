@@ -20,4 +20,12 @@ public interface AiService {
      * @return saludo generado por el modelo de lenguaje
      */
     String greeting(String name);
+
+    /**
+     * Responde una consulta sobre Java y Spring Boot de forma clara y simple.
+     *
+     * @param userPrompt consulta o instrucción enviada por el usuario
+     * @return respuesta generada por el modelo de lenguaje
+     */
+    String askJavaSpringExpert(String userPrompt);
 }
